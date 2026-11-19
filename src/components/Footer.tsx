@@ -104,7 +104,7 @@ const Footer = () => (
               Bluluma
             </a>
           </span>
-        </span>
+        {" "}<span className="block mt-1 opacity-80" data-concept-note>Design concept for portfolio purposes only. Not the official website of BTN Real Estate Services.</span></span>
         <div className="flex gap-6">
           {legalLinks.map((l) => (
             <Link
