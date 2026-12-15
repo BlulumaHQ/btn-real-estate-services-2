@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle, BarChart3, Award, FileCheck, PencilRuler, HardHat } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
+import { useMemo } from "react";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import AnimatedSection from "@/components/AnimatedSection";
 import heroSlide01 from "@/assets/btn-hero-slide-01.webp";
 import heroSlide02 from "@/assets/hero-slide-02.webp";
 import project01Img from "@/assets/project-06.webp";
+import project04SqImg from "@/assets/project-04.webp";
 import project02Img from "@/assets/project-urban-mixed-use.webp";
 import project03Img from "@/assets/project-04.webp";
 import project04Img from "@/assets/project-waterfront-resort.webp";
@@ -14,10 +16,6 @@ import project06Img from "@/assets/project-transit-oriented.webp";
 import project07Img from "@/assets/project-urban-hotel-retail.webp";
 
 /* ─── Data ─── */
-const heroSlides = [
-  { src: heroSlide01, alt: "BTN hospitality development Vancouver", position: "center center" },
-  { src: heroSlide02, alt: "Urban mixed-use hotel development", position: "center 20%" },
-];
 
 const painPoints = [
   "Fragmented advisors who don't talk to each other — feasibility consultants disconnected from entitlements, brand advisors unaware of construction realities.",
@@ -141,16 +139,150 @@ const CTAButton = ({ children, href, variant = "primary", className = "" }: {
   );
 };
 
+/* ─── Hero (Hero工廠 H04 Split Screen) ─── */
+// header is fixed (80px) and transparent over the hero, so the hero starts at the top of the page
+const HERO_H = "h-[max(480px,min(600px,calc(100svh-120px)))] md:h-[min(72svh,680px)] lg:h-[max(540px,min(80svh,750px,calc(100svh-110px)))]";
+const NAVY = "#0A2147";
+
+const SplitCopy = ({ eyebrow, title, body, main = false, primary, secondary }: {
+  eyebrow: string;
+  title: React.ReactNode;
+  body: string;
+  main?: boolean;
+  primary: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}) => {
+  const H = main ? "h1" : "h2";
+  return (
+    <div className="relative h-full">
+      {/* solid brand panel on the left; photo stays visible on the right (full overlay on mobile) */}
+      {!main && (
+        <div
+          aria-hidden
+          className="absolute -inset-8 lg:right-auto lg:w-[calc(50%+2rem)] bg-[linear-gradient(180deg,rgba(10,33,71,.55)_0%,rgba(10,33,71,.88)_55%,rgba(10,33,71,.96)_100%)] lg:bg-none lg:bg-[#0A2147]"
+        >
+          <span className="absolute right-0 top-0 hidden h-full w-px bg-accent/60 lg:block" />
+        </div>
+      )}
+      <div className="relative container mx-auto flex h-full items-end lg:items-center px-6 pt-24 pb-20 lg:pb-16">
+        <div className="max-w-[560px] lg:w-[44%] lg:max-w-none">
+          <p data-hero-in className="text-accent font-bold text-[11px] sm:text-xs uppercase tracking-[0.3em] mb-5">{eyebrow}</p>
+          <H data-hero-title className={`${main ? "text-[clamp(34px,4.6vw,64px)]" : "text-[clamp(32px,4.2vw,58px)]"} font-black text-white leading-[1.04] tracking-tight mb-6 text-balance`}>
+            {title}
+          </H>
+          <p data-hero-in className="text-base lg:text-lg text-white/75 leading-relaxed mb-8 max-w-[480px]">{body}</p>
+          <div data-hero-in className="flex flex-wrap gap-3">
+            <CTAButton href={primary.href} className="!px-7 !py-4 text-sm">
+              {primary.label} <ArrowRight size={18} />
+            </CTAButton>
+            {secondary && (
+              <CTAButton href={secondary.href} variant="outline" className="!px-6 !py-[14px] text-sm max-sm:hidden">
+                {secondary.label}
+              </CTAButton>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const heroStats = [
+  { n: "300%+", t: "Uplift over existing property value in select engagements" },
+  { n: "100+", t: "Years of combined hospitality development experience" },
+  { n: "4", t: "Global brand families — Hilton, Marriott, Hyatt, Choice" },
+];
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    kind: "designed", canvas: "dots", reveal: "fade", textFx: "lines",
+    content: (
+      <div className="relative h-full">
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[44%] lg:flex items-center pr-[max(1.5rem,calc((100vw-1400px)/2+1.5rem))]">
+          <div className="w-full max-w-[460px] ml-auto rounded-2xl border border-white/15 bg-[#0A2147]/70 backdrop-blur-sm p-8">
+            <p data-hero-in className="text-white/50 text-[11px] font-bold uppercase tracking-[0.3em] mb-6">The BTN Proforma Lens</p>
+            {heroStats.map((s) => (
+              <div key={s.n} data-hero-in className="flex items-baseline gap-5 border-t border-white/10 py-4 last:pb-0">
+                <span className="w-[120px] shrink-0 text-4xl font-black text-accent tabular-nums">{s.n}</span>
+                <span className="text-sm text-white/70 leading-snug">{s.t}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <SplitCopy
+          main
+          eyebrow="Strategy • Entitlements • Brand • Execution"
+          title="Proforma-Driven Hotel Development Advisory for the Lower Mainland."
+          body="BTN partners with landowners and real estate owners to unlock hospitality-led value through hotel positioning, brand strategy, rezoning, DP and BP pathways, and disciplined execution planning."
+          primary={{ label: "Evaluate Your Site", href: "#evaluate" }}
+          secondary={{ label: "See Results", href: "#results" }}
+        />
+      </div>
+    ),
+  },
+  {
+    kind: "photo", src: heroSlide01, alt: "BTN hospitality development rendering in Vancouver", reveal: "shutters", textFx: "chars",
+    content: (
+      <SplitCopy
+        eyebrow="01 — Highest & Best Use"
+        title="Your land. Modelled as a hotel."
+        body="Feasibility, scenario modelling and highest-and-best-use studies that show what your site is worth with a hospitality program on it."
+        primary={{ label: "Start With A Proforma Review", href: "#evaluate" }}
+        secondary={{ label: "What We Do", href: "/what-we-do" }}
+      />
+    ),
+  },
+  {
+    kind: "photo", src: heroSlide02, alt: "Urban hotel and retail podium development on a Vancouver street corner", reveal: "circle", textFx: "blur",
+    content: (
+      <SplitCopy
+        eyebrow="02 — Proven Results"
+        title="300%+ over existing property value."
+        body="Achieved in select engagements through positioning, entitlement optimisation and brand alignment. Outcomes vary by asset and market."
+        primary={{ label: "See Results", href: "#results" }}
+        secondary={{ label: "View Projects", href: "/projects" }}
+      />
+    ),
+  },
+  {
+    kind: "photo", src: project01Img, alt: "Select-service hotel development at dusk in Metro Vancouver", reveal: "diagonal", textFx: "words",
+    content: (
+      <SplitCopy
+        eyebrow="03 — For Landowners & Owners"
+        title="Brand, rezoning and permits. One team."
+        body="Brand selection, franchise terms, rezoning, DP and BP readiness, coordinated with local architects and build teams."
+        primary={{ label: "Our Process", href: "/our-process" }}
+        secondary={{ label: "Our Ecosystem", href: "/ecosystem" }}
+      />
+    ),
+  },
+  {
+    kind: "photo", src: project04SqImg, alt: "High-rise hotel tower development at twilight", reveal: "zoom", textFx: "blur",
+    content: (
+      <SplitCopy
+        eyebrow="04 — Before You Commit Capital"
+        title="Protect the proforma before the first drawing."
+        body="Most value is won or lost before design starts. Book a confidential site review — we reply within one business day."
+        primary={{ label: "Evaluate Your Site", href: "/contact" }}
+        secondary={{ label: "Contact BTN", href: "/contact" }}
+      />
+    ),
+  },
+];
+
+const HeroSlider = () => (
+  <HeroStage
+    slides={HERO_SLIDES}
+    className={`bg-[#0A2147] ${HERO_H}`}
+    overlay="linear-gradient(180deg, rgba(10,33,71,.55) 0%, rgba(10,33,71,.05) 28%, rgba(10,33,71,.12) 100%)"
+    designedBg={`radial-gradient(120% 100% at 85% 30%, #173C73 0%, ${NAVY} 55%, #051936 100%)`}
+    canvasColor="#B08B68"
+    accent="#B08B68"
+    intervalMs={7500}
+  />
+);
+
 const Index = () => {
-  const [slideIndex, setSlideIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSlideIndex((prev) => (prev + 1) % heroSlides.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
-
   const featuredProjects = useMemo(() => shuffle(allProjects).slice(0, 4), []);
 
   return (
@@ -158,56 +290,7 @@ const Index = () => {
       {/* ═══════════════════════════════════════════════════════════════
           1. HOOK — Full-Screen Hero
       ═══════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-screen flex items-center overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={slideIndex}
-            src={heroSlides[slideIndex].src}
-            alt={heroSlides[slideIndex].alt}
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: heroSlides[slideIndex].position }}
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-          />
-        </AnimatePresence>
-        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(216_80%_10%/0.95)] via-[hsl(216_67%_17%/0.85)] to-[hsl(216_67%_27%/0.5)]" />
-
-        <div className="relative container mx-auto px-6 py-32">
-          <AnimatedSection className="max-w-3xl">
-            <p className="text-accent font-bold text-xs uppercase tracking-[0.3em] mb-6">
-              Strategy • Entitlements • Brand • Execution
-            </p>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.05] mb-7 text-balance" style={{ lineHeight: '1.05' }}>
-              Proforma-Driven Hotel Development Advisory for the Lower Mainland.
-            </h1>
-            <p className="text-lg text-white/75 max-w-2xl mb-10 leading-relaxed">
-              BTN partners with landowners and real estate owners to unlock hospitality-led value through hotel positioning, brand strategy, rezoning, Development Permit and Building Permit pathways, and disciplined execution planning.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <CTAButton href="#evaluate">
-                Evaluate Your Site <ArrowRight size={18} />
-              </CTAButton>
-              <CTAButton href="#results" variant="outline">
-                See Results
-              </CTAButton>
-            </div>
-            <p className="text-white/40 text-sm mt-5 uppercase tracking-wide">Start With A Proforma Review</p>
-          </AnimatedSection>
-        </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <div className="w-6 h-10 rounded-full border-2 border-white/25 flex items-start justify-center pt-2">
-            <div className="w-1 h-2.5 rounded-full bg-accent" />
-          </div>
-        </motion.div>
-      </section>
+      <HeroSlider />
 
       {/* ═══════════════════════════════════════════════════════════════
           2. PROBLEM — The Gap That Costs Owners Money
