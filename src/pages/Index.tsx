@@ -141,7 +141,8 @@ const CTAButton = ({ children, href, variant = "primary", className = "" }: {
 
 /* ─── Hero (Hero工廠 H04 Split Screen) ─── */
 // header is fixed (80px) and transparent over the hero, so the hero starts at the top of the page
-const HERO_H = "h-[max(480px,min(600px,calc(100svh-120px)))] md:h-[min(72svh,680px)] lg:h-[max(540px,min(80svh,750px,calc(100svh-110px)))]";
+// sizes = Hero工廠 device targets + the 80px transparent header the hero runs under
+const HERO_H = "h-[max(520px,min(640px,calc(100svh-120px)))] md:h-[min(calc(70svh+80px),720px)] lg:h-[max(540px,min(calc(80svh+80px),830px,calc(100svh-64px)))]";
 const NAVY = "#0A2147";
 
 const SplitCopy = ({ eyebrow, title, body, main = false, primary, secondary }: {
@@ -170,7 +171,7 @@ const SplitCopy = ({ eyebrow, title, body, main = false, primary, secondary }: {
           <H data-hero-title className={`${main ? "text-[clamp(34px,4.6vw,64px)]" : "text-[clamp(32px,4.2vw,58px)]"} font-black text-white leading-[1.04] tracking-tight mb-6 text-balance`}>
             {title}
           </H>
-          <p data-hero-in className="text-base lg:text-lg text-white/75 leading-relaxed mb-8 max-w-[480px]">{body}</p>
+          <p data-hero-in className="text-base lg:text-lg text-white/75 leading-relaxed mb-8 max-w-[480px] [@media(max-width:639px)_and_(max-height:720px)]:hidden">{body}</p>
           <div data-hero-in className="flex flex-wrap gap-3">
             <CTAButton href={primary.href} className="!px-7 !py-4 text-sm">
               {primary.label} <ArrowRight size={18} />
